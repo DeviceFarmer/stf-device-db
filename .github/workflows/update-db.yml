@@ -50,6 +50,20 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # dist/devices.json is one minified line, so its git diff cannot be read. The summary
+      # goes to the pull request body (cut to its size limit) and, in full, to the run summary.
+      - name: Summarize the changes
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git show HEAD:dist/devices.json > "$RUNNER_TEMP/devices.old.json"
+          {
+            echo "Monthly rebuild of \`dist/devices.json\` from Google Play, LineageOS and Wikidata, created by the [Update device database]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) workflow."
+            echo
+            node scripts/diff-report.mjs "$RUNNER_TEMP/devices.old.json" dist/devices.json
+          } > "$RUNNER_TEMP/pr-body.md"
+          node scripts/diff-report.mjs --full "$RUNNER_TEMP/devices.old.json" dist/devices.json | head -c 1000000 >> "$GITHUB_STEP_SUMMARY"
+
       - name: Open the pull request
         if: steps.changes.outputs.changed == 'true'
         env:
@@ -66,10 +80,14 @@ jobs:
           # Force because the branch is generated: an unmerged update from last month is replaced.
           git push --force origin "HEAD:refs/heads/$BRANCH"
 
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
+          if [ -z "$number" ]; then
             gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" \
               --title "Update the device database" \
-              --body "Monthly rebuild of \`dist/devices.json\` from Google Play, LineageOS and Wikidata, created by the [Update device database]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) workflow."
+              --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            # The branch was force-pushed, so the summary of the open pull request is stale.
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/pr-body.md"
           fi
 
           # Pushes and pull requests made with GITHUB_TOKEN start no workflows, so CI is
