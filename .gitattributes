@@ -1,0 +1,2 @@
+# The build rewrites this single minified line; collapse it in diffs (see the pull request body for a summary).
+dist/devices.json linguist-generated=true
