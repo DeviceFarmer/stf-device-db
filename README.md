@@ -1,5 +1,7 @@
 # @devicefarmer/stf-device-db
 
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/koral--?style=flat&label=Sponsor)](https://github.com/sponsors/koral--)
+
 **@devicefarmer/stf-device-db** is an open-data smartphone, tablet, and wearable database with deterministic dynamic SVG generation for [DeviceFarmer STF](https://github.com/DeviceFarmer/stf).
 
 ## Data Pipeline & Sources
@@ -114,6 +116,10 @@ const dataUri = db.getDeviceSvgDataUri({ model: 'Pixel 9', size: 'x24' })
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support
+
+stf-device-db is maintained in my spare time. If you find it useful and want to support ongoing maintenance, you can do so via [GitHub Sponsors](https://github.com/sponsors/koral--).
 
 ## License
 
